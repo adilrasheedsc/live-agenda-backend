@@ -7,7 +7,7 @@ import morgan from "morgan";
 import cookieParser from "cookie-parser";
 import rateLimit from "express-rate-limit";
 import connectDB from "./config/db.js";
-import { connectRedis } from "./config/redis.js";
+//import { connectRedis } from "./config/redis.js";
 import swaggerRoutes from "./routes/swaggerRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import hallRoutes from "./routes/hallRoutes.js";
@@ -76,20 +76,20 @@ const corsOptions = {
 // GLOBAL RATE LIMITER
 // ==========================================
 
-// const limiter = rateLimit({
-//   windowMs: 15 * 60 * 1000,
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
 
-//   limit: 200,
+  limit: 200,
 
-//   standardHeaders: true,
+  standardHeaders: true,
 
-//   legacyHeaders: false,
+  legacyHeaders: false,
 
-//   message: {
-//     success: false,
-//     message: "Too many requests. Please try again later.",
-//   },
-// });
+  message: {
+    success: false,
+    message: "Too many requests. Please try again later.",
+  },
+});
 
 // ==========================================
 // GLOBAL MIDDLEWARES
@@ -101,20 +101,20 @@ app.use(compression());
 
 app.use(cors(corsOptions));
 
-//app.use(limiter);
+app.use(limiter);
 
-// app.use(
-//   express.json({
-//     limit: "10mb",
-//   })
-// );
+app.use(
+  express.json({
+    limit: "10mb",
+  })
+);
 
-// app.use(
-//   express.urlencoded({
-//     extended: true,
-//     limit: "10mb",
-//   })
-// );
+app.use(
+  express.urlencoded({
+    extended: true,
+    limit: "10mb",
+  })
+);
 
 app.use(cookieParser());
 
