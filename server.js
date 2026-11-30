@@ -180,7 +180,7 @@ const startServer = async () => {
   try {
     await connectDB();
 
-    await connectRedis();
+    //await connectRedis();
 
     const PORT = process.env.PORT || 5000;
 
