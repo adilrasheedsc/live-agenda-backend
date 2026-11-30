@@ -1,6 +1,6 @@
 
 import express from "express";
-import rateLimit from "express-rate-limit";
+//import rateLimit from "express-rate-limit";
 
 import {
   setupAdmin,
@@ -21,34 +21,34 @@ const router = express.Router();
 // AUTH RATE LIMITERS
 // ==========================================
 
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 10,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: {
-    success: false,
-    message: "Too many authentication attempts. Please try again later.",
-  },
-});
+// const authLimiter = rateLimit({
+//   windowMs: 15 * 60 * 1000,
+//   limit: 10,
+//   standardHeaders: true,
+//   legacyHeaders: false,
+//   message: {
+//     success: false,
+//     message: "Too many authentication attempts. Please try again later.",
+//   },
+// });
 
-const passwordResetLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 5,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: {
-    success: false,
-    message: "Too many password reset attempts. Please try again later.",
-  },
-});
+// const passwordResetLimiter = rateLimit({
+//   windowMs: 15 * 60 * 1000,
+//   limit: 5,
+//   standardHeaders: true,
+//   legacyHeaders: false,
+//   message: {
+//     success: false,
+//     message: "Too many password reset attempts. Please try again later.",
+//   },
+// });
 
 // ==========================================
 // ONE-TIME ADMIN SETUP
 // POST /api/auth/setup
 // ==========================================
 
-router.post("/setup", authLimiter, setupAdmin);
+router.post("/setup", setupAdmin);
 
 
 // ==========================================
@@ -64,7 +64,7 @@ router.post("/admins", protect, createAdmin);
 // POST /api/auth/login
 // ==========================================
 
-router.post("/login", authLimiter, login);
+router.post("/login", login);
 
 // ==========================================
 // REFRESH ACCESS TOKEN
@@ -73,7 +73,6 @@ router.post("/login", authLimiter, login);
 
 router.post(
   "/refresh-token",
-  authLimiter,
   refreshAccessToken
 );
 
@@ -98,7 +97,6 @@ router.get("/me", protect, getMe);
 
 router.post(
   "/forgot-password",
-  passwordResetLimiter,
   forgotPassword
 );
 
@@ -109,7 +107,6 @@ router.post(
 
 router.post(
   "/reset-password/:token",
-  passwordResetLimiter,
   resetPassword
 );
 
