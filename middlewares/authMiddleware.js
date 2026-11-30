@@ -50,10 +50,7 @@ export const protect = asyncHandler(async (req, res, next) => {
     });
   }
 
-  if (
-    !decoded.id ||
-    decoded.id !== "primary-admin"
-  ) {
+  if (!decoded.id) {
     return errorResponse(res, {
       statusCode: 401,
       message: "Invalid admin authentication token.",

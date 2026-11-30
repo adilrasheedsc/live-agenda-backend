@@ -1,22 +1,15 @@
 
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
+import { randomUUID } from "node:crypto";
 
 const AdminSchema = new mongoose.Schema(
   {
-    // ==========================================
-    // SINGLE ADMIN DOCUMENT
-    // ==========================================
-
     _id: {
       type: String,
-      default: "primary-admin",
+      default: () => randomUUID(),
       immutable: true,
     },
-
-    // ==========================================
-    // BASIC INFORMATION
-    // ==========================================
 
     name: {
       type: String,
@@ -42,19 +35,11 @@ const AdminSchema = new mongoose.Schema(
       select: false,
     },
 
-    // ==========================================
-    // REFRESH TOKEN
-    // ==========================================
-
     refreshTokenHash: {
       type: String,
       default: null,
       select: false,
     },
-
-    // ==========================================
-    // FORGOT PASSWORD
-    // ==========================================
 
     passwordResetToken: {
       type: String,
@@ -74,10 +59,6 @@ const AdminSchema = new mongoose.Schema(
   }
 );
 
-// ==========================================
-// HASH PASSWORD BEFORE SAVE
-// ==========================================
-
 AdminSchema.pre("save", async function () {
   if (!this.isModified("password")) {
     return;
@@ -86,19 +67,9 @@ AdminSchema.pre("save", async function () {
   this.password = await bcrypt.hash(this.password, 12);
 });
 
-// ==========================================
-// MATCH PASSWORD METHOD
-// ==========================================
-
-AdminSchema.methods.matchPassword = async function (
-  enteredPassword
-) {
+AdminSchema.methods.matchPassword = async function (enteredPassword) {
   return bcrypt.compare(enteredPassword, this.password);
 };
-
-// ==========================================
-// ADMIN MODEL
-// ==========================================
 
 const Admin =
   mongoose.models.Admin ||

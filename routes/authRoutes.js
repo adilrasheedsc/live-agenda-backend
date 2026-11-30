@@ -4,6 +4,7 @@ import rateLimit from "express-rate-limit";
 
 import {
   setupAdmin,
+  createAdmin,
   login,
   refreshAccessToken,
   logout,
@@ -48,6 +49,15 @@ const passwordResetLimiter = rateLimit({
 // ==========================================
 
 router.post("/setup", authLimiter, setupAdmin);
+
+
+// ==========================================
+// CREATE ANOTHER ADMIN
+// POST /api/auth/admins
+// Requires existing Admin authentication
+// ==========================================
+
+router.post("/admins", protect, createAdmin);
 
 // ==========================================
 // ADMIN LOGIN
