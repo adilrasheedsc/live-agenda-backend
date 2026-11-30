@@ -61,11 +61,7 @@ const populateSessionFields = [
 
 // Validate Session Name
 const isValidSessionName = (sessionName) => {
-  return (
-    typeof sessionName === "string" &&
-    sessionName.trim().length >= 2 &&
-    sessionName.trim().length <= 100
-  );
+  return typeof sessionName === "string" && sessionName.trim().length > 0;
 };
 
 // Validate Session Date
@@ -149,12 +145,30 @@ const validateTrack = async (trackId) => {
   };
 };
 
-// Validate Chairperson Array and Faculty Records
+
+// ==========================================
+// VALIDATE OPTIONAL CHAIRPERSON ARRAY
+// ==========================================
+
 const validateChairpersons = async (chairperson) => {
-  if (!Array.isArray(chairperson) || chairperson.length === 0) {
+  // Chairperson is optional.
+  // Missing, null or empty array means no chairperson.
+
+  if (
+    chairperson === undefined ||
+    chairperson === null ||
+    (Array.isArray(chairperson) && chairperson.length === 0)
+  ) {
+    return {
+      valid: true,
+      data: [],
+    };
+  }
+
+  if (!Array.isArray(chairperson)) {
     return {
       valid: false,
-      message: "At least one chairperson is required.",
+      message: "Chairperson must be an array of Faculty IDs.",
     };
   }
 
@@ -186,6 +200,7 @@ const validateChairpersons = async (chairperson) => {
   };
 };
 
+
 // ==========================================
 // CREATE SESSION
 // POST /api/sessions
@@ -206,7 +221,7 @@ export const createSession = asyncHandler(async (req, res) => {
   if (!isValidSessionName(sessionName)) {
     return errorResponse(res, {
       statusCode: 400,
-      message: "Session name must be between 2 and 100 characters.",
+      message: "Session name is required.",
     });
   }
 
@@ -418,7 +433,7 @@ export const updateSession = asyncHandler(async (req, res) => {
     if (!isValidSessionName(sessionName)) {
       return errorResponse(res, {
         statusCode: 400,
-        message: "Session name must be between 2 and 100 characters.",
+        message: "Session name is required.",
       });
     }
 

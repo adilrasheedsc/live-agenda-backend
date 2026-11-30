@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 
 import Hall from "./Hall.js";
@@ -10,8 +9,6 @@ const SessionSchema = new mongoose.Schema(
       type: String,
       required: [true, "Session name is required."],
       trim: true,
-      minlength: 2,
-      maxlength: 100,
     },
 
     hallId: {
@@ -67,13 +64,16 @@ const SessionSchema = new mongoose.Schema(
       required: [true, "End time is required"],
     },
 
-    chairperson: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Faculty",
-        required: [true, "Chairperson is required"],
-      },
-    ],
+    // Optional chairperson
+    chairperson: {
+      type: [
+        {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "Faculty",
+        },
+      ],
+      default: [],
+    },
   },
   {
     timestamps: true,

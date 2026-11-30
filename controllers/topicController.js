@@ -50,6 +50,8 @@ const ALLOWED_TOPIC_TYPES = [
   "Talk",
   "Debate",
   "Panel Discussion",
+  "Oral Presentation",
+  "E Poster Presentation",
 ];
 
 // Faculty Population
@@ -83,11 +85,7 @@ const populateSession = {
 
 // Validate Topic Name
 const isValidTopicName = (topicName) => {
-  return (
-    typeof topicName === "string" &&
-    topicName.trim().length >= 2 &&
-    topicName.trim().length <= 100
-  );
+  return typeof topicName === "string" && topicName.trim().length > 0;
 };
 
 // Validate Time
@@ -190,7 +188,7 @@ export const createTopic = asyncHandler(async (req, res) => {
   if (!isValidTopicName(topicName)) {
     return errorResponse(res, {
       statusCode: 400,
-      message: "Topic name must be between 2 and 100 characters.",
+      message: "Topic name is required.",
     });
   }
 
@@ -488,7 +486,7 @@ export const updateTopic = asyncHandler(async (req, res) => {
     if (!isValidTopicName(topicName)) {
       return errorResponse(res, {
         statusCode: 400,
-        message: "Topic name must be between 2 and 100 characters.",
+        message: "Topic name is required.",
       });
     }
 
