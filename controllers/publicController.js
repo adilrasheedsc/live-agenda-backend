@@ -830,66 +830,66 @@ export const getPublicTopics = asyncHandler(async (req, res) => {
     }
   }
 
-  // // Fetch all matching public topics
-  // const topics = await Topic.find(filterQuery)
-  //   .populate(publicTopicPopulation)
-  //   .sort({ startTime: 1 })
-  //   .lean();
-
   // Fetch all matching public topics
   const topics = await Topic.find(filterQuery)
     .populate(publicTopicPopulation)
+    .sort({ startTime: 1 })
     .lean();
 
-  // Sort by:
-  // 1. Session Date
-  // 2. Hall Name
-  // 3. Session Start Time
-  const getTimeInMinutes = (time) => {
-    if (!time) return 0;
+  // // Fetch all matching public topics
+  // const topics = await Topic.find(filterQuery)
+  //   .populate(publicTopicPopulation)
+  //   .lean();
 
-    const match = time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  // // Sort by:
+  // // 1. Session Date
+  // // 2. Hall Name
+  // // 3. Session Start Time
+  // const getTimeInMinutes = (time) => {
+  //   if (!time) return 0;
 
-    if (!match) return 0;
+  //   const match = time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
 
-    let hours = Number(match[1]);
-    const minutes = Number(match[2]);
-    const period = match[3].toUpperCase();
+  //   if (!match) return 0;
 
-    if (period === "AM" && hours === 12) hours = 0;
-    if (period === "PM" && hours !== 12) hours += 12;
+  //   let hours = Number(match[1]);
+  //   const minutes = Number(match[2]);
+  //   const period = match[3].toUpperCase();
 
-    return hours * 60 + minutes;
-  };
+  //   if (period === "AM" && hours === 12) hours = 0;
+  //   if (period === "PM" && hours !== 12) hours += 12;
 
-  topics.sort((a, b) => {
-    const sessionA = a.sessionId;
-    const sessionB = b.sessionId;
+  //   return hours * 60 + minutes;
+  // };
 
-    // 1. Session Date
-    const dateDifference =
-      new Date(sessionA.sessionDate).getTime() -
-      new Date(sessionB.sessionDate).getTime();
+  // topics.sort((a, b) => {
+  //   const sessionA = a.sessionId;
+  //   const sessionB = b.sessionId;
 
-    if (dateDifference !== 0) {
-      return dateDifference;
-    }
+  //   // 1. Session Date
+  //   const dateDifference =
+  //     new Date(sessionA.sessionDate).getTime() -
+  //     new Date(sessionB.sessionDate).getTime();
 
-    // 2. Hall Name
-    const hallDifference = (sessionA.hallId?.hallName || "").localeCompare(
-      sessionB.hallId?.hallName || "",
-    );
+  //   if (dateDifference !== 0) {
+  //     return dateDifference;
+  //   }
 
-    if (hallDifference !== 0) {
-      return hallDifference;
-    }
+  //   // 2. Hall Name
+  //   const hallDifference = (sessionA.hallId?.hallName || "").localeCompare(
+  //     sessionB.hallId?.hallName || "",
+  //   );
 
-    // 3. Session Start Time
-    return (
-      getTimeInMinutes(sessionA.startTime) -
-      getTimeInMinutes(sessionB.startTime)
-    );
-  });
+  //   if (hallDifference !== 0) {
+  //     return hallDifference;
+  //   }
+
+  //   // 3. Session Start Time
+  //   return (
+  //     getTimeInMinutes(sessionA.startTime) -
+  //     getTimeInMinutes(sessionB.startTime)
+  //   );
+  // });
 
   //=====================================
 
