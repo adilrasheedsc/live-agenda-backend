@@ -29,6 +29,12 @@ const publicFacultyPopulation = [
   { path: "moderatorId", select: "fullName" },
   { path: "panelistId", select: "fullName" },
   { path: "expertPanelistId", select: "fullName" },
+  { path: "debaters", select: "fullName" },
+  { path: "presentingCase", select: "fullName" },
+  { path: "discussants", select: "fullName" },
+  { path: "expertUserComments", select: "fullName" },
+  { path: "expertComments", select: "fullName" },
+  { path: "expertInsights", select: "fullName" },
 ];
 
 // Public Session population
