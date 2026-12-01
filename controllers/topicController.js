@@ -57,6 +57,7 @@ const populateFacultyFields = [
   { path: "presentingCase", select: "fullName email mobile" },
   { path: "discussants", select: "fullName email mobile" },
   { path: "expertUserComments", select: "fullName email mobile" },
+  { path: "expertComments", select: "fullName email mobile" },
 ];
 
 // Session Population, including its chairpersons
@@ -169,6 +170,7 @@ export const createTopic = asyncHandler(async (req, res) => {
     presentingCase,
     discussants,
     expertUserComments,
+    expertComments,
   } = req.body;
 
   // Validate Topic Name
@@ -285,11 +287,17 @@ export const createTopic = asyncHandler(async (req, res) => {
     "Expert User Comments",
   );
 
+  const expertCommentsValidation = await validateFacultyIds(
+    expertComments ?? [],
+    "Expert Comments",
+  );
+
   if (
     !debatersValidation.valid ||
     !presentingCaseValidation.valid ||
     !discussantsValidation.valid ||
-    !expertUserCommentsValidation.valid
+    !expertUserCommentsValidation.valid ||
+    !expertCommentsValidation.valid
   ) {
     return errorResponse(res, {
       statusCode: 400,
@@ -297,7 +305,8 @@ export const createTopic = asyncHandler(async (req, res) => {
         debatersValidation.message ||
         presentingCaseValidation.message ||
         discussantsValidation.message ||
-        expertUserCommentsValidation.message,
+        expertUserCommentsValidation.message ||
+        expertCommentsValidation.message,
     });
   }
 
@@ -316,6 +325,7 @@ export const createTopic = asyncHandler(async (req, res) => {
     presentingCase: presentingCaseValidation.data,
     discussants: discussantsValidation.data,
     expertUserComments: expertUserCommentsValidation.data,
+    expertComments: expertCommentsValidation.data,
   });
 
   return successResponse(res, {
@@ -464,6 +474,7 @@ export const updateTopic = asyncHandler(async (req, res) => {
     presentingCase,
     discussants,
     expertUserComments,
+    expertComments,
   } = req.body;
 
   // Validate ID
@@ -657,6 +668,23 @@ export const updateTopic = asyncHandler(async (req, res) => {
     }
 
     updateData.expertUserComments = validation.data;
+  }
+
+  // Validate Expert Comments
+  if (expertComments !== undefined) {
+    const validation = await validateFacultyIds(
+      expertComments,
+      "Expert Comments",
+    );
+
+    if (!validation.valid) {
+      return errorResponse(res, {
+        statusCode: 400,
+        message: validation.message,
+      });
+    }
+
+    updateData.expertComments = validation.data;
   }
 
   // Check Empty Update

@@ -95,6 +95,13 @@ const TopicSchema = new mongoose.Schema(
         ref: "Faculty",
       },
     ],
+
+    expertComments: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Faculty",
+      },
+    ],
   },
   {
     timestamps: true,
