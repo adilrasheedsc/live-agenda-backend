@@ -33,6 +33,7 @@ const TopicSchema = new mongoose.Schema(
         "Panel Discussion",
         "Oral Presentation",
         "E Poster Presentation",
+        "Session Break",
       ],
       default: "Talk",
       required: [true, "Topic type is required."],
@@ -97,6 +98,12 @@ const TopicSchema = new mongoose.Schema(
     ],
 
     expertComments: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Faculty",
+      },
+    ],
+    expertInsights: [
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Faculty",
