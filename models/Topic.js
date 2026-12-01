@@ -38,11 +38,11 @@ const TopicSchema = new mongoose.Schema(
       required: [true, "Topic type is required."],
     },
 
+    // Optional Faculty References
     facultyId: [
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Faculty",
-        required: [true, "Faculty is required"],
       },
     ],
 
@@ -50,7 +50,6 @@ const TopicSchema = new mongoose.Schema(
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Faculty",
-        required: [true, "Moderator is required"],
       },
     ],
 
@@ -58,7 +57,6 @@ const TopicSchema = new mongoose.Schema(
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Faculty",
-        required: [true, "Panelist is required"],
       },
     ],
 
@@ -66,7 +64,35 @@ const TopicSchema = new mongoose.Schema(
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Faculty",
-        required: [true, "Expert panelist is required"],
+      },
+    ],
+
+    // New Optional Faculty References
+    debaters: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Faculty",
+      },
+    ],
+
+    presentingCase: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Faculty",
+      },
+    ],
+
+    discussants: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Faculty",
+      },
+    ],
+
+    expertUserComments: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Faculty",
       },
     ],
   },

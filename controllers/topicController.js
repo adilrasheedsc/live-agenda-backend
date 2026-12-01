@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 
 import Topic from "../models/Topic.js";
@@ -7,15 +6,9 @@ import Faculty from "../models/Faculty.js";
 
 import asyncHandler from "../utils/asyncHandler.js";
 
-import {
-  successResponse,
-  errorResponse,
-} from "../utils/response.js";
+import { successResponse, errorResponse } from "../utils/response.js";
 
-import {
-  getPagination,
-  buildPaginationMeta,
-} from "../utils/pagination.js";
+import { getPagination, buildPaginationMeta } from "../utils/pagination.js";
 
 import buildSearchQuery from "../utils/search.js";
 import buildSortQuery from "../utils/sort.js";
@@ -56,22 +49,14 @@ const ALLOWED_TOPIC_TYPES = [
 
 // Faculty Population
 const populateFacultyFields = [
-  {
-    path: "facultyId",
-    select: "fullName email mobile",
-  },
-  {
-    path: "moderatorId",
-    select: "fullName email mobile",
-  },
-  {
-    path: "panelistId",
-    select: "fullName email mobile",
-  },
-  {
-    path: "expertPanelistId",
-    select: "fullName email mobile",
-  },
+  { path: "facultyId", select: "fullName email mobile" },
+  { path: "moderatorId", select: "fullName email mobile" },
+  { path: "panelistId", select: "fullName email mobile" },
+  { path: "expertPanelistId", select: "fullName email mobile" },
+  { path: "debaters", select: "fullName email mobile" },
+  { path: "presentingCase", select: "fullName email mobile" },
+  { path: "discussants", select: "fullName email mobile" },
+  { path: "expertUserComments", select: "fullName email mobile" },
 ];
 
 // Session Population, including its chairpersons
@@ -105,9 +90,7 @@ const validateSession = async (sessionId) => {
     };
   }
 
-  const session = await Session.findById(sessionId)
-    .select("_id")
-    .lean();
+  const session = await Session.findById(sessionId).select("_id").lean();
 
   if (!session) {
     return {
@@ -182,6 +165,10 @@ export const createTopic = asyncHandler(async (req, res) => {
     moderatorId,
     panelistId,
     expertPanelistId,
+    debaters,
+    presentingCase,
+    discussants,
+    expertUserComments,
   } = req.body;
 
   // Validate Topic Name
@@ -209,10 +196,7 @@ export const createTopic = asyncHandler(async (req, res) => {
   }
 
   // Validate Topic Type
-  if (
-    topicType !== undefined &&
-    !ALLOWED_TOPIC_TYPES.includes(topicType)
-  ) {
+  if (topicType !== undefined && !ALLOWED_TOPIC_TYPES.includes(topicType)) {
     return errorResponse(res, {
       statusCode: 400,
       message: "Invalid topic type.",
@@ -232,7 +216,7 @@ export const createTopic = asyncHandler(async (req, res) => {
   // Validate Faculty
   const facultyValidation = await validateFacultyIds(
     facultyId ?? [],
-    "Faculty"
+    "Faculty",
   );
 
   if (!facultyValidation.valid) {
@@ -245,7 +229,7 @@ export const createTopic = asyncHandler(async (req, res) => {
   // Validate Moderators
   const moderatorValidation = await validateFacultyIds(
     moderatorId ?? [],
-    "Moderator"
+    "Moderator",
   );
 
   if (!moderatorValidation.valid) {
@@ -258,7 +242,7 @@ export const createTopic = asyncHandler(async (req, res) => {
   // Validate Panelists
   const panelistValidation = await validateFacultyIds(
     panelistId ?? [],
-    "Panelist"
+    "Panelist",
   );
 
   if (!panelistValidation.valid) {
@@ -271,13 +255,49 @@ export const createTopic = asyncHandler(async (req, res) => {
   // Validate Expert Panelists
   const expertPanelistValidation = await validateFacultyIds(
     expertPanelistId ?? [],
-    "Expert panelist"
+    "Expert panelist",
   );
 
   if (!expertPanelistValidation.valid) {
     return errorResponse(res, {
       statusCode: 400,
       message: expertPanelistValidation.message,
+    });
+  }
+
+  const debatersValidation = await validateFacultyIds(
+    debaters ?? [],
+    "Debaters",
+  );
+
+  const presentingCaseValidation = await validateFacultyIds(
+    presentingCase ?? [],
+    "Presenting Case",
+  );
+
+  const discussantsValidation = await validateFacultyIds(
+    discussants ?? [],
+    "Discussants",
+  );
+
+  const expertUserCommentsValidation = await validateFacultyIds(
+    expertUserComments ?? [],
+    "Expert User Comments",
+  );
+
+  if (
+    !debatersValidation.valid ||
+    !presentingCaseValidation.valid ||
+    !discussantsValidation.valid ||
+    !expertUserCommentsValidation.valid
+  ) {
+    return errorResponse(res, {
+      statusCode: 400,
+      message:
+        debatersValidation.message ||
+        presentingCaseValidation.message ||
+        discussantsValidation.message ||
+        expertUserCommentsValidation.message,
     });
   }
 
@@ -292,6 +312,10 @@ export const createTopic = asyncHandler(async (req, res) => {
     moderatorId: moderatorValidation.data,
     panelistId: panelistValidation.data,
     expertPanelistId: expertPanelistValidation.data,
+    debaters: debatersValidation.data,
+    presentingCase: presentingCaseValidation.data,
+    discussants: discussantsValidation.data,
+    expertUserComments: expertUserCommentsValidation.data,
   });
 
   return successResponse(res, {
@@ -311,17 +335,10 @@ export const getAllTopics = asyncHandler(async (req, res) => {
   const { page, limit, skip } = getPagination(req);
 
   // Search Utility
-  const searchQuery = buildSearchQuery(
-    req,
-    ALLOWED_SEARCH_FIELDS
-  );
+  const searchQuery = buildSearchQuery(req, ALLOWED_SEARCH_FIELDS);
 
   // Sort Utility
-  const sortQuery = buildSortQuery(
-    req,
-    ALLOWED_SORT_FIELDS,
-    "createdAt"
-  );
+  const sortQuery = buildSortQuery(req, ALLOWED_SORT_FIELDS, "createdAt");
 
   // Filter Query
   const filterQuery = {
@@ -342,11 +359,7 @@ export const getAllTopics = asyncHandler(async (req, res) => {
   ]);
 
   // Pagination Metadata
-  const pagination = buildPaginationMeta(
-    total,
-    page,
-    limit
-  );
+  const pagination = buildPaginationMeta(total, page, limit);
 
   const data = { topics };
 
@@ -363,41 +376,33 @@ export const getAllTopics = asyncHandler(async (req, res) => {
 // GET /api/topics/all
 // ==========================================
 
-export const getAllTopicsWithoutPagination =
-  asyncHandler(async (req, res) => {
-    // Search Utility
-    const searchQuery = buildSearchQuery(
-      req,
-      ALLOWED_SEARCH_FIELDS
-    );
+export const getAllTopicsWithoutPagination = asyncHandler(async (req, res) => {
+  // Search Utility
+  const searchQuery = buildSearchQuery(req, ALLOWED_SEARCH_FIELDS);
 
-    // Sort Utility
-    const sortQuery = buildSortQuery(
-      req,
-      ALLOWED_SORT_FIELDS,
-      "createdAt"
-    );
+  // Sort Utility
+  const sortQuery = buildSortQuery(req, ALLOWED_SORT_FIELDS, "createdAt");
 
-    // Filter Query
-    const filterQuery = {
-      ...searchQuery,
-    };
+  // Filter Query
+  const filterQuery = {
+    ...searchQuery,
+  };
 
-    // Fetch All Topics
-    const topics = await Topic.find(filterQuery)
-      .populate(populateFacultyFields)
-      .populate(populateSession)
-      .sort(sortQuery)
-      .lean();
+  // Fetch All Topics
+  const topics = await Topic.find(filterQuery)
+    .populate(populateFacultyFields)
+    .populate(populateSession)
+    .sort(sortQuery)
+    .lean();
 
-    const data = { topics };
+  const data = { topics };
 
-    return successResponse(res, {
-      statusCode: 200,
-      message: "Topics fetched successfully.",
-      data,
-    });
+  return successResponse(res, {
+    statusCode: 200,
+    message: "Topics fetched successfully.",
+    data,
   });
+});
 
 // ==========================================
 // GET TOPIC BY ID
@@ -455,6 +460,10 @@ export const updateTopic = asyncHandler(async (req, res) => {
     moderatorId,
     panelistId,
     expertPanelistId,
+    debaters,
+    presentingCase,
+    discussants,
+    expertUserComments,
   } = req.body;
 
   // Validate ID
@@ -531,10 +540,7 @@ export const updateTopic = asyncHandler(async (req, res) => {
 
   // Validate Faculty
   if (facultyId !== undefined) {
-    const validation = await validateFacultyIds(
-      facultyId,
-      "Faculty"
-    );
+    const validation = await validateFacultyIds(facultyId, "Faculty");
 
     if (!validation.valid) {
       return errorResponse(res, {
@@ -548,10 +554,7 @@ export const updateTopic = asyncHandler(async (req, res) => {
 
   // Validate Moderators
   if (moderatorId !== undefined) {
-    const validation = await validateFacultyIds(
-      moderatorId,
-      "Moderator"
-    );
+    const validation = await validateFacultyIds(moderatorId, "Moderator");
 
     if (!validation.valid) {
       return errorResponse(res, {
@@ -565,10 +568,7 @@ export const updateTopic = asyncHandler(async (req, res) => {
 
   // Validate Panelists
   if (panelistId !== undefined) {
-    const validation = await validateFacultyIds(
-      panelistId,
-      "Panelist"
-    );
+    const validation = await validateFacultyIds(panelistId, "Panelist");
 
     if (!validation.valid) {
       return errorResponse(res, {
@@ -584,7 +584,7 @@ export const updateTopic = asyncHandler(async (req, res) => {
   if (expertPanelistId !== undefined) {
     const validation = await validateFacultyIds(
       expertPanelistId,
-      "Expert panelist"
+      "Expert panelist",
     );
 
     if (!validation.valid) {
@@ -595,6 +595,68 @@ export const updateTopic = asyncHandler(async (req, res) => {
     }
 
     updateData.expertPanelistId = validation.data;
+  }
+
+  // Validate Debaters
+  if (debaters !== undefined) {
+    const validation = await validateFacultyIds(debaters, "Debaters");
+
+    if (!validation.valid) {
+      return errorResponse(res, {
+        statusCode: 400,
+        message: validation.message,
+      });
+    }
+
+    updateData.debaters = validation.data;
+  }
+
+  // Validate Presenting Case
+  if (presentingCase !== undefined) {
+    const validation = await validateFacultyIds(
+      presentingCase,
+      "Presenting Case",
+    );
+
+    if (!validation.valid) {
+      return errorResponse(res, {
+        statusCode: 400,
+        message: validation.message,
+      });
+    }
+
+    updateData.presentingCase = validation.data;
+  }
+
+  // Validate Discussants
+  if (discussants !== undefined) {
+    const validation = await validateFacultyIds(discussants, "Discussants");
+
+    if (!validation.valid) {
+      return errorResponse(res, {
+        statusCode: 400,
+        message: validation.message,
+      });
+    }
+
+    updateData.discussants = validation.data;
+  }
+
+  // Validate Expert User Comments
+  if (expertUserComments !== undefined) {
+    const validation = await validateFacultyIds(
+      expertUserComments,
+      "Expert User Comments",
+    );
+
+    if (!validation.valid) {
+      return errorResponse(res, {
+        statusCode: 400,
+        message: validation.message,
+      });
+    }
+
+    updateData.expertUserComments = validation.data;
   }
 
   // Check Empty Update
@@ -612,7 +674,7 @@ export const updateTopic = asyncHandler(async (req, res) => {
     {
       new: true,
       runValidators: true,
-    }
+    },
   );
 
   if (!topic) {
