@@ -34,6 +34,7 @@ const TopicSchema = new mongoose.Schema(
         "Oral Presentation",
         "E Poster Presentation",
         "Session Break",
+        "Quiz",
       ],
       default: "Talk",
       required: [true, "Topic type is required."],

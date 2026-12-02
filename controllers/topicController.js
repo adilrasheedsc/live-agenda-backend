@@ -46,6 +46,7 @@ const ALLOWED_TOPIC_TYPES = [
   "Oral Presentation",
   "E Poster Presentation",
   "Session Break",
+  "Quiz",
 ];
 
 // Faculty Population
